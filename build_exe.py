@@ -10,7 +10,7 @@ import shutil
 
 def main():
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    dist_exe  = os.path.join(base_dir, "dist", "YearCalendar.exe")
+    dist_exe  = os.path.join(base_dir, "YearCalendar.exe")
     spec_file = os.path.join(base_dir, "YearCalendar.spec")
     script    = os.path.join(base_dir, "year_calendar.py")
 
@@ -69,7 +69,7 @@ def main():
         "--name",      "YearCalendar",
         "--clean",
         "--noconfirm",
-        "--distpath",  os.path.join(base_dir, "dist"),
+        "--distpath",  base_dir,
         "--workpath",  os.path.join(base_dir, "build"),
         "--specpath",  base_dir,
         script,

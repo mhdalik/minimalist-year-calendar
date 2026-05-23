@@ -45,7 +45,7 @@ DEFAULT_CONFIG = {
     "dot_color":  "#FFFFFF",
     "dot_alpha":  210,
     "bg_color":   "#000000",
-    "bg_alpha":   80,
+    "bg_alpha":   0,
     "scale":      1.0,
     "position_x": 0.5,
     "position_y": 0.7,

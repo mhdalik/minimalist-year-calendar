@@ -1,6 +1,6 @@
-# 📅 Minimalist Year Calendar Wallpaper
+# 📅 Minimalist Year Calendar Wallpaper For Windows
 
-A lightweight Windows app that overlays a **dot-matrix year progress calendar** directly onto your desktop wallpaper — so you always know how much of the year has passed at a glance.
+A lightweight Windows app that overlays a **dot-matrix minimalist year progress calendar** directly onto your desktop wallpaper — so you always know how much of the year has passed at a glance.
 
 Each dot represents one day. Filled dots = days gone. Empty dots = days ahead.
 
@@ -26,9 +26,8 @@ Each dot represents one day. Filled dots = days gone. Empty dots = days ahead.
 
 No Python, no setup, nothing to install.
 
-1. Go to the [`dist/`](./dist) folder in this repo
-2. Download **`year_calendar.exe`**
-3. Double-click it — done!
+1. Download **`YearCalendar.exe`** from the root folder of this repo
+2. Double-click it — done!
 
 The app starts immediately and adds itself to Windows startup automatically.
 
