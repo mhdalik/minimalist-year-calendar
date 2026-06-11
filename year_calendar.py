@@ -50,6 +50,7 @@ DEFAULT_CONFIG = {
     "position_x": 0.5,
     "position_y": 0.7,
     "last_update": "",
+    "real_wallpaper": "",
 }
 
 _stop_event = threading.Event()
@@ -119,7 +120,7 @@ def is_our_wallpaper(path: str) -> bool:
         return False
 
 
-def refresh_clean_backup():
+def refresh_clean_backup(cfg=None):
     """
     If the current desktop wallpaper is NOT our overlay, copy it to
     CLEAN_BACKUP.  This is the ONLY place CLEAN_BACKUP is ever written.
@@ -127,7 +128,13 @@ def refresh_clean_backup():
     Returns True if the backup was updated (wallpaper actually changed).
     """
     current = get_current_wallpaper()
-    if not current or is_our_wallpaper(current) or not os.path.exists(current):
+    if is_our_wallpaper(current) or not current:
+        # On boot the registry still points to our overlay — fall back to saved path
+        if cfg and cfg.get("real_wallpaper") and os.path.exists(cfg["real_wallpaper"]):
+            current = cfg["real_wallpaper"]
+        else:
+            return False
+    if not os.path.exists(current):
         return False
     try:
         # Only overwrite if the source actually differs from what we have
@@ -224,7 +231,12 @@ def compose_wallpaper(cfg: dict):
     Never touches the active OVERLAY_WP as a source image.
     """
     # Grab latest clean wallpaper first
-    refresh_clean_backup()
+    refresh_clean_backup(cfg)
+
+    # Save real wallpaper path before we overwrite the registry
+    current = get_current_wallpaper()
+    if current and not is_our_wallpaper(current) and os.path.exists(current):
+        cfg["real_wallpaper"] = current
 
     if not CLEAN_BACKUP.exists():
         # Last resort: solid dark canvas
@@ -260,7 +272,7 @@ def restore_wallpaper():
 # ── Background update thread ──────────────────────────────────────────────────
 
 def update_loop(cfg_holder: list):
-    last_day   = -1
+    last_day   = datetime.datetime.now().day
     last_wp    = ""
     while not _stop_event.is_set():
         cfg = cfg_holder[0]
@@ -276,7 +288,7 @@ def update_loop(cfg_holder: list):
 
             if wp_changed:
                 # Immediately capture new clean backup then overlay
-                refresh_clean_backup()
+                refresh_clean_backup(cfg_holder[0])
                 last_wp = current_wp
 
             if day_changed or wp_changed:
@@ -620,15 +632,18 @@ def main():
     cfg = load_config()
 
     # Capture clean wallpaper on first run (before we ever touch the desktop)
-    refresh_clean_backup()
+    refresh_clean_backup(cfg)
 
     cfg_holder = [cfg]
 
-    if cfg.get("enabled", True):
-        try:
-            compose_wallpaper(cfg)
-        except Exception as e:
-            print(f"Initial compose error: {e}")
+    def initial_compose():
+        if cfg_holder[0].get("enabled", True):
+            try:
+                compose_wallpaper(cfg_holder[0])
+            except Exception as e:
+                print(f"Initial compose error: {e}")
+
+    threading.Thread(target=initial_compose, daemon=True).start()
 
     t = threading.Thread(target=update_loop, args=(cfg_holder,), daemon=True)
     t.start()
