@@ -1,4 +1,4 @@
-# 📅 Minimalist Year Calendar Wallpaper For Windows
+# 📅 Minimalist Year Calendar Wallpaper Widget For Windows
 
 A lightweight Windows app that overlays a **dot-matrix minimalist year progress calendar** directly onto your desktop wallpaper — so you always know how much of the year has passed at a glance.
 
